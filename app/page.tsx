@@ -117,7 +117,7 @@ export default function Page() {
         </section>
 
         {/* ───────────── 02 CREDIBILITY ───────────── */}
-        <section className="on-dark bg-asphalt text-concrete" aria-labelledby="contracts-h">
+        <section id="proof" className="on-dark bg-asphalt text-concrete" aria-labelledby="contracts-h">
           <div className="shell">
             <dl className="grid grid-cols-2 lg:grid-cols-4">
               {facts.map((f, i) => (
@@ -242,7 +242,7 @@ export default function Page() {
         </section>
 
         {/* ───────────── 04 WORK TYPES ───────────── */}
-        <section className="on-light pb-20 md:pb-28" aria-labelledby="work-h">
+        <section id="work" className="on-light pb-20 md:pb-28" aria-labelledby="work-h">
           <div className="shell">
             <div className="grid items-end gap-x-10 gap-y-10 lg:grid-cols-12">
               <figure className="lg:col-span-7" data-reveal="wipe">
@@ -331,7 +331,7 @@ export default function Page() {
         </section>
 
         {/* ───────────── 06 WHAT'S INCLUDED ───────────── */}
-        <section className="on-light py-20 md:py-28" aria-labelledby="included-h">
+        <section id="scope" className="on-light py-20 md:py-28" aria-labelledby="included-h">
           <div className="shell grid gap-x-10 gap-y-12 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <Eyebrow>The scope sheet</Eyebrow>

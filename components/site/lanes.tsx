@@ -1,6 +1,7 @@
 "use client";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { track } from "@/lib/analytics";
 import { lanes } from "@/lib/site";
 import { Arrow, Photo } from "./primitives";
 
@@ -21,7 +22,11 @@ const photos = {
 
 export function Lanes() {
   return (
-    <Tabs defaultValue="gc" className="gap-0">
+    <Tabs
+      defaultValue="gc"
+      className="gap-0"
+      onValueChange={(v) => track("lane_selected", { lane: String(v) })}
+    >
       <TabsList
         variant="line"
         aria-label="Choose your role"

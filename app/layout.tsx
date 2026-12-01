@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Manrope } from "next/font/google";
 import { areas, faqs, geo, services, site, siteUrl, tampaBayCities } from "@/lib/site";
+import { Analytics } from "@/components/site/analytics";
 import { RevealObserver } from "@/components/site/reveal-observer";
 import "./globals.css";
 
@@ -189,6 +190,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         {children}
         <RevealObserver />
+        <Analytics />
       </body>
     </html>
   );

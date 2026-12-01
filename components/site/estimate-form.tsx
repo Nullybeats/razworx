@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { Slider } from "@/components/ui/slider";
+import { setTraits, track } from "@/lib/analytics";
 import { site } from "@/lib/site";
 import { Arrow } from "./primitives";
 
@@ -86,6 +87,22 @@ export function EstimateForm() {
   const [request, setRequest] = useState<{ text: string; ref: string } | null>(null);
   const [copied, setCopied] = useState(false);
 
+  // Funnel instrumentation. Field *names* only — never what was typed.
+  const started = useRef(false);
+  const completed = useRef(new Set<string>());
+  const markStarted = () => {
+    if (started.current) return;
+    started.current = true;
+    track("estimate_form_started");
+  };
+  const onFormBlur = (e: React.FocusEvent<HTMLFormElement>) => {
+    const el = e.target as unknown as HTMLInputElement;
+    if (!el.name || el.type === "radio" || !el.value?.trim()) return;
+    if (completed.current.has(el.name)) return;
+    completed.current.add(el.name);
+    track("estimate_field_completed", { field: el.name });
+  };
+
   const toggleNeed = (n: string) =>
     setNeeds((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n]));
 
@@ -99,6 +116,9 @@ export function EstimateForm() {
     if (!v("contact")) next.contact = "Add a phone number or email for the quote.";
     if (!v("address")) next.address = "Add the property address or city.";
     setErrors(next);
+    if (Object.keys(next).length) {
+      track("estimate_validation_failed", { missing: Object.keys(next) });
+    }
     const first = (["name", "contact", "address"] as const).find((k) => next[k]);
     if (first) {
       document.getElementById(`${id}-${first}`)?.focus();
@@ -127,6 +147,19 @@ export function EstimateForm() {
         : "Requested: written line-item quote within 24 hours + free ADA / fire-lane compliance check.",
     ];
     setRequest({ text: lines.join("\n"), ref });
+    const summary = {
+      kind,
+      role: v("role"),
+      property_type: v("ptype"),
+      stalls,
+      needs,
+      needs_count: needs.length,
+      timing: v("timing"),
+      has_company: !!v("company"),
+      has_notes: !!v("notes"),
+    };
+    track("estimate_request_built", summary);
+    setTraits({ role: summary.role, property_type: summary.property_type, request_kind: kind });
     setCopied(false);
     requestAnimationFrame(() => {
       resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -138,6 +171,7 @@ export function EstimateForm() {
     if (!request) return;
     try {
       await navigator.clipboard.writeText(request.text);
+      track("estimate_request_sent", { method: "copy", kind });
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -152,6 +186,7 @@ export function EstimateForm() {
     a.href = url;
     a.download = `razworx-request-${request.ref}.txt`;
     a.click();
+    track("estimate_request_sent", { method: "download", kind });
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
 
@@ -165,7 +200,12 @@ export function EstimateForm() {
 
   return (
     <div>
-      <form onSubmit={onSubmit} noValidate className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
+      <form
+        onSubmit={onSubmit}
+        onFocus={markStarted}
+        onBlur={onFormBlur}
+        noValidate
+        className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
         <fieldset className="sm:col-span-2">
           <legend className="meta mb-2 text-steel-light">Request type</legend>
           <div className="grid grid-cols-2 border border-concrete/30">
@@ -179,7 +219,10 @@ export function EstimateForm() {
                   name="kind"
                   value={k}
                   checked={kind === k}
-                  onChange={() => setKind(k)}
+                  onChange={() => {
+                    setKind(k);
+                    track("estimate_kind_selected", { kind: k });
+                  }}
                   className="sr-only"
                 />
                 {k}
@@ -348,7 +391,11 @@ export function EstimateForm() {
               {request.text}
             </pre>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <a href={mailto} className="cta">
+              <a
+                href={mailto}
+                className="cta"
+                onClick={() => track("estimate_request_sent", { method: "email", kind })}
+              >
                 Email it to Razworx <Arrow />
               </a>
               <button type="button" onClick={copy} className="cta-ghost justify-center">

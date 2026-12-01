@@ -33,6 +33,7 @@ export function StickyCta() {
 
   return (
     <div
+      data-sticky-cta
       className={`on-dark fixed inset-x-0 bottom-0 z-30 grid grid-cols-[auto_1fr] border-t border-line-inv bg-asphalt pb-[env(safe-area-inset-bottom)] transition-transform duration-300 lg:hidden ${
         show ? "translate-y-0" : "translate-y-full"
       }`}

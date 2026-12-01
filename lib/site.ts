@@ -6,6 +6,9 @@ export const siteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://tampabaystriping.com"
 ).replace(/\/$/, "");
 
+// PostHog project token. Public by design (it ships in the browser bundle).
+export const posthogKey = process.env.NEXT_PUBLIC_POSTHOG_KEY ?? "";
+
 export const site = {
   name: "Razworx Striping",
   short: "Razworx",
