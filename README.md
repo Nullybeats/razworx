@@ -14,7 +14,7 @@ npm run build    # static site written to ./out
 ```
 
 `./out` is plain HTML/CSS/JS and can be hosted on any static host.
-Canonical, Open Graph and sitemap URLs use `https://razworxstriping.com`
+Canonical, Open Graph and sitemap URLs use `https://tampabaystriping.com`
 (`siteUrl` in `lib/site.ts`); override with `NEXT_PUBLIC_SITE_URL` if needed.
 
 ## Where things live
