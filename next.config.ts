@@ -5,8 +5,6 @@ const nextConfig: NextConfig = {
   // which can be hosted on any static host or CDN.
   output: "export",
   images: { unoptimized: true },
-  // Keep PostHog's trailing-slash API paths (/ingest/e/) from being redirected.
-  skipTrailingSlashRedirect: true,
   turbopack: {
     rules: {
       "*.css": {
