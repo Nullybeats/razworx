@@ -59,6 +59,7 @@ export const contracts = [
 
 // General and paving contractors Razworx works with, as supplied by the owner.
 export const contractors = [
+  "Yellow Dawg",
   "QGS Development",
   "Doganiero Construction",
   "Diggin Deep Construction",

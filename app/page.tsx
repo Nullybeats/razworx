@@ -176,16 +176,16 @@ export default function Page() {
                   <span className="h-item text-2xl md:text-[1.75rem]">{c}</span>
                 </li>
               ))}
-              <li className="border-r border-b border-line-inv">
+              <li className="border-r border-b border-line-inv sm:col-span-2 lg:col-span-4">
                 <a
                   href="#estimate"
-                  className="group flex h-full min-h-28 flex-col justify-between gap-6 bg-traffic p-5 text-asphalt transition-colors hover:bg-concrete lg:min-h-36"
+                  className="group flex min-h-20 items-center justify-between gap-6 bg-traffic p-5 text-asphalt transition-colors hover:bg-concrete"
                 >
-                  <span className="meta">Next</span>
-                  <span className="h-item flex items-center justify-between gap-4 text-2xl md:text-[1.75rem]">
-                    Your project
-                    <Arrow className="transition-transform group-hover:translate-x-1.5" />
+                  <span className="flex items-baseline gap-5">
+                    <span className="meta">Next</span>
+                    <span className="h-item text-2xl md:text-[1.75rem]">Your project</span>
                   </span>
+                  <Arrow className="transition-transform group-hover:translate-x-1.5" />
                 </a>
               </li>
             </ul>
