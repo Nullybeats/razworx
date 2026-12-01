@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Manrope } from "next/font/google";
-import { faqs, services, site, siteUrl } from "@/lib/site";
+import { areas, faqs, geo, services, site, siteUrl, tampaBayCities } from "@/lib/site";
 import { RevealObserver } from "@/components/site/reveal-observer";
 import "./globals.css";
 
@@ -17,10 +17,9 @@ const manrope = Manrope({
   display: "swap",
 });
 
-const title =
-  "Parking Lot Striping & Sealcoating Florida | Razworx Striping — Subcontractor for GCs & Property Managers";
+const title = "Parking Lot Striping & Sealcoating in Tampa Bay, FL | Razworx Striping";
 const description =
-  "Razworx Striping: commercial parking lot striping, new layout, sealcoating & ADA compliance — based in St. Petersburg, serving all of Florida. Specialist subcontractor for licensed GCs, paving contractors & property managers. Night/weekend work. Quote in 24 hours.";
+  "Razworx Striping: commercial parking lot striping, sealcoating & ADA compliance. Based in St. Petersburg, serving Tampa Bay and all of Florida. Subcontractor for GCs, paving contractors & property managers. Night/weekend crews. Written quote in 24 hours. Call 727-403-0968.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -31,13 +30,23 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     siteName: site.name,
-    title: "Razworx Striping — Parking Lot Striping & Sealcoating, All of Florida",
+    title: "Razworx Striping — Parking Lot Striping & Sealcoating, Tampa Bay & All of Florida",
     description,
     images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Razworx Striping — parking lot striping and sealcoating, all of Florida" }],
   },
   twitter: { card: "summary_large_image" },
   formatDetection: { telephone: true, email: true, address: true },
-  other: { "geo.region": "US-FL", "geo.placename": "St. Petersburg" },
+  other: {
+    "geo.region": "US-FL",
+    "geo.placename": "St. Petersburg, Florida",
+    "geo.position": `${geo.lat};${geo.lng}`,
+    ICBM: `${geo.lat}, ${geo.lng}`,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { "max-snippet": -1, "max-image-preview": "large", "max-video-preview": -1 },
+  },
 };
 
 export const viewport: Viewport = {
@@ -47,40 +56,106 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-const jsonLd = [
-  {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: site.name,
-    url: siteUrl,
-    image: `${siteUrl}/og.jpg`,
-    founder: { "@type": "Person", name: site.owner },
-    telephone: site.phoneE164,
-    email: site.email,
-    description:
-      "Commercial parking lot striping and sealcoating subcontractor based in St. Petersburg, serving all of Florida.",
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "St. Petersburg",
-      addressRegion: "FL",
-      addressCountry: "US",
+const businessId = `${siteUrl}/#business`;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": ["LocalBusiness", "HomeAndConstructionBusiness"],
+      "@id": businessId,
+      name: site.name,
+      alternateName: ["Razworx", "Tampa Bay Striping"],
+      url: siteUrl,
+      logo: `${siteUrl}/icon.svg`,
+      image: `${siteUrl}/og.jpg`,
+      description:
+        "Commercial parking lot striping and sealcoating subcontractor based in St. Petersburg, Florida, serving Tampa Bay and all of Florida. Works under licensed general and paving contractors and directly with property managers. Night and weekend crews, written line-item quotes within 24 hours, $5 million insurance policy.",
+      slogan: "Parking lot striping & sealcoating. All of Florida.",
+      founder: { "@type": "Person", name: site.owner, jobTitle: "Owner / Operator" },
+      telephone: site.phoneE164,
+      email: site.email,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "St. Petersburg",
+        addressRegion: "FL",
+        addressCountry: "US",
+      },
+      geo: { "@type": "GeoCoordinates", latitude: geo.lat, longitude: geo.lng },
+      areaServed: [
+        { "@type": "State", name: "Florida" },
+        ...tampaBayCities.map((c) => ({ "@type": "City", name: `${c}, FL` })),
+        ...areas.map((a) => ({ "@type": "AdministrativeArea", name: `${a}, Florida` })),
+      ],
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "estimates and bid invitations",
+        telephone: site.phoneE164,
+        email: site.email,
+        areaServed: "US-FL",
+        availableLanguage: "English",
+      },
+      knowsAbout: [
+        "Parking lot striping",
+        "Pavement marking",
+        "Sealcoating",
+        "ADA parking compliance",
+        "Fire lane striping",
+        "Warehouse floor striping",
+      ],
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "Striping & sealcoating services",
+        itemListElement: services.map((s) => ({
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: s.name,
+            description: s.body,
+            provider: { "@id": businessId },
+            areaServed: { "@type": "State", name: "Florida" },
+          },
+        })),
+      },
+      makesOffer: {
+        "@type": "Offer",
+        name: "Free lot audit and written quote",
+        description:
+          "Free on-site lot audit, ADA and fire-lane compliance check, and a written line-item quote within 24 hours.",
+        price: "0",
+        priceCurrency: "USD",
+      },
     },
-    areaServed: { "@type": "State", name: "Florida" },
-    makesOffer: services.map((s) => ({
-      "@type": "Offer",
-      itemOffered: { "@type": "Service", name: s.name, description: s.body },
-    })),
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  },
-];
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: site.name,
+      publisher: { "@id": businessId },
+      inLanguage: "en-US",
+    },
+    {
+      "@type": "WebPage",
+      "@id": `${siteUrl}/#webpage`,
+      url: siteUrl,
+      name: title,
+      description,
+      isPartOf: { "@id": `${siteUrl}/#website` },
+      about: { "@id": businessId },
+      primaryImageOfPage: `${siteUrl}/og.jpg`,
+      inLanguage: "en-US",
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${siteUrl}/#faq`,
+      mainEntity: faqs.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+  ],
+};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

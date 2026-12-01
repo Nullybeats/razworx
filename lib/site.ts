@@ -19,6 +19,21 @@ export const site = {
   tagline: "Parking lot striping & sealcoating subcontractor",
 } as const;
 
+// St. Petersburg city centre — the business publishes a city, not a street address.
+export const geo = { lat: 27.7676, lng: -82.6403 } as const;
+
+// Cities inside the Tampa Bay / Pinellas and Sarasota / Bradenton service regions.
+export const tampaBayCities = [
+  "St. Petersburg",
+  "Tampa",
+  "Clearwater",
+  "Largo",
+  "Pinellas Park",
+  "Brandon",
+  "Bradenton",
+  "Sarasota",
+] as const;
+
 export const nav = [
   { href: "#services", label: "Services" },
   { href: "#contractors", label: "For Contractors" },
@@ -186,6 +201,26 @@ export const faqs = [
   {
     q: "I'm a GC — how fast can you turn around a bid number?",
     a: "Send the site plan or the address and you'll have a plug-in number within 24 hours. Razworx works strictly as your subcontractor — under your license — carries a $5M insurance policy (COI on request), owns all its striping and sealcoating equipment, and works nights and weekends to hit paving and turnover schedules.",
+  },
+  {
+    q: "Who does commercial parking lot striping in Tampa Bay?",
+    a: "Razworx Striping is a parking lot striping and sealcoating subcontractor based in St. Petersburg. It serves Tampa Bay — St. Petersburg, Tampa, Clearwater, Largo, Pinellas Park, Brandon, Bradenton, and Sarasota — and travels statewide across Florida for contractor and portfolio work. Call 727-403-0968 or send the address for a written, line-item quote within 24 hours.",
+  },
+  {
+    q: "What does it cost to get started?",
+    a: "$0. The on-site lot audit, the ADA and fire-lane compliance check, and the written line-item quote are all free. You only pay for the work you approve.",
+  },
+  {
+    q: "Can you stripe my lot without closing it?",
+    a: "Yes. Razworx crews stripe at night and on weekends so the lot is open during business hours. Larger and 24/7 properties are phased by section so part of the lot is always available.",
+  },
+  {
+    q: "What is the Stripe-It-Right Guarantee?",
+    a: "If any line, stall, or stencil isn't laid out to the agreed plan and code, Razworx comes back and fixes it free. You don't pay for our mistakes.",
+  },
+  {
+    q: "Are you insured?",
+    a: "Yes. Razworx Striping carries a $5 million insurance policy, and a certificate of insurance (COI) is available on request.",
   },
   {
     q: "How much does parking lot striping cost in Florida?",

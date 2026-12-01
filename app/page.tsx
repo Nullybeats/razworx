@@ -4,7 +4,17 @@ import { Header } from "@/components/site/header";
 import { Lanes } from "@/components/site/lanes";
 import { Arrow, Eyebrow, Logo, Photo } from "@/components/site/primitives";
 import { StickyCta } from "@/components/site/sticky-cta";
-import { areas, contractors, contracts, facts, included, services, site, steps } from "@/lib/site";
+import {
+  areas,
+  contractors,
+  contracts,
+  facts,
+  included,
+  services,
+  site,
+  steps,
+  tampaBayCities,
+} from "@/lib/site";
 
 const n2 = (i: number) => String(i + 1).padStart(2, "0");
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
@@ -34,7 +44,7 @@ export default function Page() {
         <section id="top" className="on-light relative overflow-hidden">
           <div className="shell pt-8 md:pt-12">
             <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
-              <Eyebrow>Commercial striping &amp; sealcoating subcontractor</Eyebrow>
+              <Eyebrow>Tampa Bay striping &amp; sealcoating subcontractor</Eyebrow>
               <p className="meta hidden text-steel md:block">
                 27.77° N, 82.64° W — St. Petersburg, FL
               </p>
@@ -445,6 +455,10 @@ export default function Page() {
                   Home base
                 </p>
               </div>
+              <p className="border-b border-line bg-secondary px-5 py-4 text-sm leading-relaxed">
+                <span className="meta mr-3 text-steel">Tampa Bay</span>
+                {tampaBayCities.join(" · ")}
+              </p>
               <ul>
                 {areas.map((a, i) => (
                   <li
@@ -555,7 +569,12 @@ export default function Page() {
           </div>
           <div className="lg:col-span-3 lg:col-start-7">
             <p className="meta text-steel-light">Contact</p>
-            <ul className="mt-4 space-y-2 text-sm font-semibold">
+            <address className="mt-4 text-sm font-semibold not-italic">
+              {site.name}
+              <br />
+              <span className="font-normal text-steel-light">St. Petersburg, FL · Tampa Bay</span>
+            </address>
+            <ul className="mt-3 space-y-2 text-sm font-semibold">
               <li>
                 <a href={site.phoneHref} className="hover:text-traffic">{site.phoneDisplay}</a>
               </li>
