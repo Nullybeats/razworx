@@ -57,6 +57,17 @@ export const contracts = [
   },
 ] as const;
 
+// General and paving contractors Razworx works with, as supplied by the owner.
+export const contractors = [
+  "QGS Development",
+  "Doganiero Construction",
+  "Diggin Deep Construction",
+  "All County",
+  "Ajax Paving",
+  "Cohen Construction",
+  "Ed Taylor Construction",
+] as const;
+
 export const services = [
   {
     name: "New Layout Striping",

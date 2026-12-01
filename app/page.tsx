@@ -4,7 +4,7 @@ import { Header } from "@/components/site/header";
 import { Lanes } from "@/components/site/lanes";
 import { Arrow, Eyebrow, Logo, Photo } from "@/components/site/primitives";
 import { StickyCta } from "@/components/site/sticky-cta";
-import { areas, contracts, facts, included, services, site, steps } from "@/lib/site";
+import { areas, contractors, contracts, facts, included, services, site, steps } from "@/lib/site";
 
 const n2 = (i: number) => String(i + 1).padStart(2, "0");
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
@@ -123,7 +123,7 @@ export default function Page() {
           </div>
           <div className="stalls h-10 text-concrete/20" aria-hidden="true" />
 
-          <div className="shell grid gap-x-10 gap-y-12 py-20 md:py-28 lg:grid-cols-12">
+          <div className="shell grid gap-x-10 gap-y-12 pt-20 pb-16 md:pt-28 md:pb-20 lg:grid-cols-12">
             <div className="lg:col-span-4">
               <div className="lg:sticky lg:top-28">
                 <Eyebrow>Current contracts</Eyebrow>
@@ -157,6 +157,38 @@ export default function Page() {
                 </li>
               ))}
             </ol>
+          </div>
+
+          <div className="shell pb-20 md:pb-28">
+            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 border-t-2 border-concrete pt-6">
+              <h3 className="h-item text-3xl md:text-4xl">Contractors we work with</h3>
+              <p className="meta text-steel-light">General &amp; paving contractors</p>
+            </div>
+            <ul className="mt-8 grid grid-cols-1 border-l border-line-inv sm:grid-cols-2 lg:grid-cols-4">
+              {contractors.map((c, i) => (
+                <li
+                  key={c}
+                  data-reveal
+                  style={delay((i % 4) * 60)}
+                  className="flex min-h-28 flex-col justify-between gap-6 border-r border-b border-line-inv p-5 first:border-t sm:nth-[-n+2]:border-t lg:min-h-36 lg:nth-[-n+4]:border-t"
+                >
+                  <span className="meta text-steel-light">{n2(i)}</span>
+                  <span className="h-item text-2xl md:text-[1.75rem]">{c}</span>
+                </li>
+              ))}
+              <li className="border-r border-b border-line-inv">
+                <a
+                  href="#estimate"
+                  className="group flex h-full min-h-28 flex-col justify-between gap-6 bg-traffic p-5 text-asphalt transition-colors hover:bg-concrete lg:min-h-36"
+                >
+                  <span className="meta">Next</span>
+                  <span className="h-item flex items-center justify-between gap-4 text-2xl md:text-[1.75rem]">
+                    Your project
+                    <Arrow className="transition-transform group-hover:translate-x-1.5" />
+                  </span>
+                </a>
+              </li>
+            </ul>
           </div>
         </section>
 
