@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Manrope } from "next/font/google";
-import { faqs, services, site } from "@/lib/site";
+import { faqs, services, site, siteUrl } from "@/lib/site";
 import { RevealObserver } from "@/components/site/reveal-observer";
 import "./globals.css";
 
@@ -23,11 +23,7 @@ const description =
   "Razworx Striping: commercial parking lot striping, new layout, sealcoating & ADA compliance — based in St. Petersburg, serving all of Florida. Specialist subcontractor for licensed GCs, paving contractors & property managers. Night/weekend work. Quote in 24 hours.";
 
 export const metadata: Metadata = {
-  // Set NEXT_PUBLIC_SITE_URL to the production domain so canonical and
-  // social-image URLs resolve absolutely.
-  metadataBase: process.env.NEXT_PUBLIC_SITE_URL
-    ? new URL(process.env.NEXT_PUBLIC_SITE_URL)
-    : undefined,
+  metadataBase: new URL(siteUrl),
   title,
   description,
   alternates: { canonical: "/" },
@@ -56,6 +52,8 @@ const jsonLd = [
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     name: site.name,
+    url: siteUrl,
+    image: `${siteUrl}/og.jpg`,
     founder: { "@type": "Person", name: site.owner },
     telephone: site.phoneE164,
     email: site.email,

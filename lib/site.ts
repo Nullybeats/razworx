@@ -1,6 +1,11 @@
 // Single source of truth for company facts. Everything here comes from the
 // company's existing site — do not add claims that aren't verified.
 
+// Production origin. Override per-deploy with NEXT_PUBLIC_SITE_URL.
+export const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://razworxstriping.com"
+).replace(/\/$/, "");
+
 export const site = {
   name: "Razworx Striping",
   short: "Razworx",

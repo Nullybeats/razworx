@@ -14,8 +14,8 @@ npm run build    # static site written to ./out
 ```
 
 `./out` is plain HTML/CSS/JS and can be hosted on any static host.
-Set `NEXT_PUBLIC_SITE_URL` (e.g. `https://example.com`) at build time so
-canonical, Open Graph and sitemap URLs are absolute.
+Canonical, Open Graph and sitemap URLs use `https://razworxstriping.com`
+(`siteUrl` in `lib/site.ts`); override with `NEXT_PUBLIC_SITE_URL` if needed.
 
 ## Where things live
 
