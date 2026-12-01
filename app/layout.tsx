@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: "Razworx Striping — Parking Lot Striping & Sealcoating, All of Florida",
     description,
-    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Freshly striped commercial parking lot seen from above" }],
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Razworx Striping — parking lot striping and sealcoating, all of Florida" }],
   },
   twitter: { card: "summary_large_image" },
   formatDetection: { telephone: true, email: true, address: true },
