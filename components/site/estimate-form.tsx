@@ -3,7 +3,7 @@
 import { useId, useRef, useState } from "react";
 import { Slider } from "@/components/ui/slider";
 import { setTraits, track } from "@/lib/analytics";
-import { site } from "@/lib/site";
+import { formAccessKey, site } from "@/lib/site";
 import { Arrow } from "./primitives";
 
 const ROLES = [
@@ -86,6 +86,8 @@ export function EstimateForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [request, setRequest] = useState<{ text: string; ref: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  // idle → sending → sent | failed. "failed" falls back to emailing it by hand.
+  const [send, setSend] = useState<"idle" | "sending" | "sent" | "failed">("idle");
 
   // Funnel instrumentation. Field *names* only — never what was typed.
   const started = useRef(false);
@@ -106,8 +108,9 @@ export function EstimateForm() {
   const toggleNeed = (n: string) =>
     setNeeds((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n]));
 
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (send === "sending") return;
     const fd = new FormData(e.currentTarget);
     const v = (k: string) => String(fd.get(k) ?? "").trim();
 
@@ -161,10 +164,53 @@ export function EstimateForm() {
     track("estimate_request_built", summary);
     setTraits({ role: summary.role, property_type: summary.property_type, request_kind: kind });
     setCopied(false);
-    requestAnimationFrame(() => {
-      resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      resultRef.current?.focus({ preventScroll: true });
-    });
+
+    const reveal = () =>
+      requestAnimationFrame(() => {
+        resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        resultRef.current?.focus({ preventScroll: true });
+      });
+
+    // A filled honeypot means a bot: show success, send nothing.
+    if (!formAccessKey || v("botcheck")) {
+      setSend(v("botcheck") ? "sent" : "idle");
+      reveal();
+      return;
+    }
+
+    setSend("sending");
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: formAccessKey,
+          subject: `${kind} ${ref} — ${v("name")}${v("company") ? `, ${v("company")}` : ""}`,
+          from_name: "tampabaystriping.com",
+          ...(v("contact").includes("@") ? { replyto: v("contact") } : {}),
+          Reference: ref,
+          "Request type": kind,
+          Role: v("role"),
+          Name: v("name"),
+          Company: v("company") || "—",
+          "Best contact": v("contact"),
+          Property: v("address"),
+          "Property type": v("ptype"),
+          "Approx. stalls": stalls,
+          "Work needed": needs.join(", ") || "—",
+          Timing: v("timing"),
+          ...(kind === "Bid invitation" ? { "Bid due": v("biddue") || "—" } : {}),
+          Notes: v("notes") || "—",
+        }),
+      });
+      const ok = res.ok && (await res.json()).success === true;
+      setSend(ok ? "sent" : "failed");
+      track(ok ? "estimate_request_sent" : "estimate_send_failed", { method: "direct", kind });
+    } catch {
+      setSend("failed");
+      track("estimate_send_failed", { method: "direct", kind });
+    }
+    reveal();
   }
 
   async function copy() {
@@ -365,13 +411,29 @@ export function EstimateForm() {
           />
         </Field>
 
+        {/* Honeypot: hidden from people, irresistible to bots */}
+        <input
+          type="checkbox"
+          name="botcheck"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="hidden"
+        />
+
         <div className="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center">
-          <button type="submit" className="cta w-full sm:w-auto sm:min-w-72">
-            Build my request <Arrow />
+          <button
+            type="submit"
+            disabled={send === "sending"}
+            className="cta w-full disabled:cursor-wait disabled:opacity-70 sm:w-auto sm:min-w-72"
+          >
+            {send === "sending" ? "Sending…" : formAccessKey ? "Send my request" : "Build my request"}
+            <Arrow />
           </button>
           <p className="text-sm leading-relaxed text-steel-light">
-            No obligation. Your request is prepared on this device — nothing is sent until you
-            email it.
+            {formAccessKey
+              ? "No obligation. Goes straight to Rasam — written quote back within 24 hours."
+              : "No obligation. Your request is prepared on this device — nothing is sent until you email it."}
           </p>
         </div>
       </form>
@@ -385,19 +447,29 @@ export function EstimateForm() {
         >
           <div className="hatch h-3" aria-hidden="true" />
           <div className="p-5 sm:p-7">
-            <p className="meta text-traffic">Ready to send · Ref {request.ref}</p>
-            <h3 className="h-item mt-2 text-3xl">Your request is built. Send it over.</h3>
+            <p className="meta text-traffic">
+              {send === "sent" ? "Request sent" : "Ready to send"} · Ref {request.ref}
+            </p>
+            <h3 className="h-item mt-2 text-3xl">
+              {send === "sent"
+                ? "Got it. Your quote is on the way within 24 hours."
+                : send === "failed"
+                  ? "We couldn't send that automatically. Email it instead."
+                  : "Your request is built. Send it over."}
+            </h3>
             <pre className="mt-5 max-h-80 overflow-auto border border-concrete/20 bg-black/40 p-4 font-mono text-[0.8rem] leading-relaxed whitespace-pre-wrap text-concrete/90">
               {request.text}
             </pre>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <a
-                href={mailto}
-                className="cta"
-                onClick={() => track("estimate_request_sent", { method: "email", kind })}
-              >
-                Email it to Razworx <Arrow />
-              </a>
+              {send !== "sent" && (
+                <a
+                  href={mailto}
+                  className="cta"
+                  onClick={() => track("estimate_request_sent", { method: "email", kind })}
+                >
+                  Email it to Razworx <Arrow />
+                </a>
+              )}
               <button type="button" onClick={copy} className="cta-ghost justify-center">
                 {copied ? "Copied" : "Copy"}
               </button>
@@ -406,7 +478,20 @@ export function EstimateForm() {
               </button>
             </div>
             <p className="mt-4 text-sm text-steel-light">
-              Sending plans? Attach them to the email. Or call{" "}
+              {send === "sent" ? (
+                <>
+                  Sending plans? Email them to{" "}
+                  <a
+                    href={`mailto:${site.email}?subject=${encodeURIComponent(`Plans for ${request.ref}`)}`}
+                    className="font-bold text-concrete underline underline-offset-4"
+                  >
+                    {site.email}
+                  </a>
+                  . Or call{" "}
+                </>
+              ) : (
+                <>Sending plans? Attach them to the email. Or call{" "}</>
+              )}
               <a href={site.phoneHref} className="font-bold text-concrete underline underline-offset-4">
                 {site.phoneDisplay}
               </a>{" "}

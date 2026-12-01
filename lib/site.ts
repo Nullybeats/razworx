@@ -9,6 +9,10 @@ export const siteUrl = (
 // PostHog project token. Public by design (it ships in the browser bundle).
 export const posthogKey = process.env.NEXT_PUBLIC_POSTHOG_KEY ?? "phc_u68mGy52zJkQKE7hFP9yik9aHK5W7ahc3wSZbzkzqvYd";
 
+// Web3Forms access key: delivers estimate requests to the owner's inbox.
+// Public by design. While empty, the form falls back to "email it yourself".
+export const formAccessKey = process.env.NEXT_PUBLIC_FORM_KEY ?? "";
+
 export const site = {
   name: "Razworx Striping",
   short: "Razworx",
