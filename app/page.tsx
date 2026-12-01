@@ -463,7 +463,7 @@ export default function Page() {
           <div className="shell grid gap-x-10 gap-y-12 py-20 md:py-28 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <div className="lg:sticky lg:top-28">
-                <Eyebrow>Free audit · 24-hour quote · Zero days closed</Eyebrow>
+                <Eyebrow>Free audit · 24-hour quote · Night &amp; weekend crews</Eyebrow>
                 <h2 id="estimate-h" className="h-sec mt-6">
                   Request an estimate. Or send the bid invite.
                 </h2>

@@ -29,7 +29,7 @@ export const nav = [
 
 export const facts = [
   { big: "24 HR", label: "Written quote turnaround" },
-  { big: "0 Days", label: "Closed — night & weekend crews" },
+  { big: "Nights", label: "& weekends — your lot stays open" },
   { big: "ADA + Fire", label: "Layout checked before paint" },
   { big: "$5M", label: "Insured — COI on request" },
 ] as const;
